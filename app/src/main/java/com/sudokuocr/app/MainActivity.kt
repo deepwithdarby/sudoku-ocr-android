@@ -77,10 +77,35 @@ class MainActivity : AppCompatActivity() {
 
         applyVintageSurfaces()
         attachTactileFeel()
+        playSplashIntro()
         initEngines()
         setupKeypad()
         setupListeners()
         refreshBoardUi()
+    }
+
+    private fun playSplashIntro() {
+        val overlay = binding.splashOverlay
+        val logo = binding.splashLogo
+        logo.scaleX = 0.86f
+        logo.scaleY = 0.86f
+        logo.alpha = 0f
+        logo.animate()
+            .alpha(1f)
+            .scaleX(1f)
+            .scaleY(1f)
+            .setDuration(420L)
+            .setInterpolator(android.view.animation.OvershootInterpolator(1.6f))
+            .withEndAction {
+                overlay.postDelayed({
+                    overlay.animate()
+                        .alpha(0f)
+                        .setDuration(280L)
+                        .withEndAction { overlay.visibility = View.GONE }
+                        .start()
+                }, 480L)
+            }
+            .start()
     }
 
     private fun applyVintageSurfaces() {
