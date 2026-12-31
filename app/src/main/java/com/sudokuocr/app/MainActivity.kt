@@ -238,13 +238,10 @@ class MainActivity : AppCompatActivity() {
         setBusy(true, "Scanning puzzle...")
         lifecycleScope.launch(Dispatchers.IO) {
             val result = runCatching {
-                val bmp = decodeOrientedBitmap(uri)
+                val imgBytes = contentResolver.openInputStream(uri)?.use { it.readBytes() }
                     ?: error("Could not read image.")
-                try {
-                    SudokuOcrPipeline.run(bmp, cnn)
-                } finally {
-                    bmp.recycle()
-                }
+                val rotationDegrees = readExifRotation(uri)
+                SudokuOcrPipeline.run(imgBytes, cnn, rotationDegrees)
             }
 
             withContext(Dispatchers.Main) {
@@ -275,37 +272,22 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun decodeOrientedBitmap(uri: Uri): Bitmap? {
-        val opts = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, opts) }
-        val maxDim = maxOf(opts.outWidth, opts.outHeight)
-        var sample = 1
-        while (maxDim / sample > 2200) sample *= 2
+    private fun readExifRotation(uri: Uri): Int {
+        val orientation = runCatching {
+            contentResolver.openInputStream(uri)?.use {
+                ExifInterface(it).getAttributeInt(
+                    ExifInterface.TAG_ORIENTATION,
+                    ExifInterface.ORIENTATION_NORMAL
+                )
+            } ?: ExifInterface.ORIENTATION_NORMAL
+        }.getOrDefault(ExifInterface.ORIENTATION_NORMAL)
 
-        val decodeOpts = BitmapFactory.Options().apply { inSampleSize = sample }
-        val raw = contentResolver.openInputStream(uri)?.use {
-            BitmapFactory.decodeStream(it, null, decodeOpts)
-        } ?: return null
-
-        val orientation = contentResolver.openInputStream(uri)?.use {
-            ExifInterface(it).getAttributeInt(
-                ExifInterface.TAG_ORIENTATION,
-                ExifInterface.ORIENTATION_NORMAL
-            )
-        } ?: ExifInterface.ORIENTATION_NORMAL
-
-        val degrees = when (orientation) {
-            ExifInterface.ORIENTATION_ROTATE_90 -> 90f
-            ExifInterface.ORIENTATION_ROTATE_180 -> 180f
-            ExifInterface.ORIENTATION_ROTATE_270 -> 270f
-            else -> 0f
+        return when (orientation) {
+            ExifInterface.ORIENTATION_ROTATE_90 -> 90
+            ExifInterface.ORIENTATION_ROTATE_180 -> 180
+            ExifInterface.ORIENTATION_ROTATE_270 -> 270
+            else -> 0
         }
-        if (degrees == 0f) return raw
-
-        val matrix = Matrix().apply { postRotate(degrees) }
-        val rotated = Bitmap.createBitmap(raw, 0, 0, raw.width, raw.height, matrix, true)
-        if (rotated !== raw) raw.recycle()
-        return rotated
     }
 
     private fun enterDigit(value: Int) {

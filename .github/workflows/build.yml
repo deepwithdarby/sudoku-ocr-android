@@ -82,10 +82,10 @@ jobs:
           curl -fsSL "https://github.com/google/fonts/raw/main/ofl/oswald/Oswald%5Bwght%5D.ttf" -o app/src/main/res/font/oswald_bold.ttf
           ls -lh app/src/main/res/font
 
-      - name: Convert digit_cnn.pth to lossless FP16 ONNX & verify parity
+      - name: Convert digit_cnn.pth to exact lossless FP32 ONNX & verify parity
         run: |
           pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu "torch==2.3.1"
-          pip install --no-cache-dir "onnx==1.16.2" "onnxruntime==1.19.2" "onnxconverter-common==1.14.0" "numpy==1.26.4"
+          pip install --no-cache-dir "onnx==1.16.2" "onnxruntime==1.19.2" "numpy==1.26.4"
           python model/export_onnx.py
           ls -lh app/src/main/assets/digit_cnn.onnx
 

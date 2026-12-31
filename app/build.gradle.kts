@@ -11,8 +11,8 @@ android {
         applicationId = "com.sudokuocr.app"
         minSdk = 24
         targetSdk = 34
-        versionCode = 6
-        versionName = "6.0"
+        versionCode = 7
+        versionName = "7.0"
 
         ndk {
             // Compact arm64-v8a build with zero quality loss.

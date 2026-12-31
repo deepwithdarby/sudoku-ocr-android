@@ -134,25 +134,33 @@ class DigitClassifier(context: Context) : Closeable {
             kernel.release()
         }
 
-        // 5 & 6: affine shear +-0.10
+        // 5 & 6: affine shear +-0.10 (WARP_INVERSE_MAP matches PIL's output->input affine transform)
         val shearPos = Mat().also {
             val m = Mat(2, 3, CvType.CV_64F)
             m.put(0, 0, 1.0, 0.10, -0.10 * 14.0, 0.0, 1.0, 0.0)
-            Imgproc.warpAffine(src, it, m, size, Imgproc.INTER_LINEAR, 0, white)
+            Imgproc.warpAffine(
+                src, it, m, size,
+                Imgproc.INTER_LINEAR or Imgproc.WARP_INVERSE_MAP,
+                0, white
+            )
             m.release()
         }
         val shearNeg = Mat().also {
             val m = Mat(2, 3, CvType.CV_64F)
             m.put(0, 0, 1.0, -0.10, 0.10 * 14.0, 0.0, 1.0, 0.0)
-            Imgproc.warpAffine(src, it, m, size, Imgproc.INTER_LINEAR, 0, white)
+            Imgproc.warpAffine(
+                src, it, m, size,
+                Imgproc.INTER_LINEAR or Imgproc.WARP_INVERSE_MAP,
+                0, white
+            )
             m.release()
         }
 
-        // 7: downscale 24x24 -> upscale 28x28
+        // 7: downscale 24x24 -> upscale 28x28 using Lanczos4 (matches PIL.Image.LANCZOS)
         val small = Mat()
-        Imgproc.resize(src, small, Size(24.0, 24.0), 0.0, 0.0, Imgproc.INTER_AREA)
+        Imgproc.resize(src, small, Size(24.0, 24.0), 0.0, 0.0, Imgproc.INTER_LANCZOS4)
         val resampled = Mat()
-        Imgproc.resize(small, resampled, size, 0.0, 0.0, Imgproc.INTER_CUBIC)
+        Imgproc.resize(small, resampled, size, 0.0, 0.0, Imgproc.INTER_LANCZOS4)
         small.release()
 
         return listOf(src, rotPos, rotNeg, blur, sharp, shearPos, shearNeg, resampled)

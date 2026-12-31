@@ -5,12 +5,14 @@ import org.opencv.android.Utils
 import org.opencv.core.Core
 import org.opencv.core.CvType
 import org.opencv.core.Mat
+import org.opencv.core.MatOfByte
 import org.opencv.core.MatOfPoint
 import org.opencv.core.MatOfPoint2f
 import org.opencv.core.Point
 import org.opencv.core.Rect
 import org.opencv.core.Scalar
 import org.opencv.core.Size
+import org.opencv.imgcodecs.Imgcodecs
 import org.opencv.imgproc.Imgproc
 import kotlin.math.PI
 import kotlin.math.abs
@@ -62,15 +64,43 @@ object SudokuOcrPipeline {
         val bbox: Rect?
     )
 
-    fun run(bitmap: Bitmap, classifier: DigitClassifier): OcrResult {
+    /**
+     * Exact parity entry point matching Python _decode():
+     * Decodes raw image bytes at FULL resolution via OpenCV imdecode (zero inSampleSize aliasing),
+     * applies EXIF rotation, then resizes cleanly with INTER_AREA / INTER_CUBIC.
+     */
+    fun run(imgBytes: ByteArray, classifier: DigitClassifier, rotationDegrees: Int = 0): OcrResult {
         val t0 = System.currentTimeMillis()
 
+        val encoded = MatOfByte(*imgBytes)
+        val decoded = Imgcodecs.imdecode(encoded, Imgcodecs.IMREAD_COLOR)
+        encoded.release()
+        if (decoded.empty()) {
+            decoded.release()
+            error("Cannot decode image. Upload JPEG, PNG, WEBP or BMP.")
+        }
+
+        val bgrFull = when (rotationDegrees) {
+            90 -> Mat().also { Core.rotate(decoded, it, Core.ROTATE_90_CLOCKWISE); decoded.release() }
+            180 -> Mat().also { Core.rotate(decoded, it, Core.ROTATE_180); decoded.release() }
+            270 -> Mat().also { Core.rotate(decoded, it, Core.ROTATE_90_COUNTERCLOCKWISE); decoded.release() }
+            else -> decoded
+        }
+
+        return runOnBgrMat(bgrFull, classifier, t0)
+    }
+
+    fun run(bitmap: Bitmap, classifier: DigitClassifier): OcrResult {
+        val t0 = System.currentTimeMillis()
         val rgba = Mat()
         Utils.bitmapToMat(bitmap, rgba)
         val bgrFull = Mat()
         Imgproc.cvtColor(rgba, bgrFull, Imgproc.COLOR_RGBA2BGR)
         rgba.release()
+        return runOnBgrMat(bgrFull, classifier, t0)
+    }
 
+    private fun runOnBgrMat(bgrFull: Mat, classifier: DigitClassifier, t0: Long): OcrResult {
         // Stage 1: Resize to [800, 2000] on long side
         val img = resizeForDetection(bgrFull)
         if (img !== bgrFull) bgrFull.release()
@@ -542,7 +572,9 @@ object SudokuOcrPipeline {
         for (src in arrayOf(eroded, binary)) {
             val cnts = ArrayList<MatOfPoint>()
             val hierarchy = Mat()
-            Imgproc.findContours(src.clone(), cnts, hierarchy, Imgproc.RETR_EXTERNAL, Imgproc.CHAIN_APPROX_SIMPLE)
+            val srcClone = src.clone()
+            Imgproc.findContours(srcClone, cnts, hierarchy, Imgproc.RETR_EXTERNAL, Imgproc.CHAIN_APPROX_SIMPLE)
+            srcClone.release()
             hierarchy.release()
 
             var bestCnt: MatOfPoint? = null
