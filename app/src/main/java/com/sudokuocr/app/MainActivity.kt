@@ -38,7 +38,6 @@ class MainActivity : AppCompatActivity() {
     private val undoStack = ArrayDeque<Triple<IntArray, BooleanArray, BooleanArray>>()
 
     private var cameraImageUri: Uri? = null
-    private var stageBitmaps: LinkedHashMap<String, Bitmap> = LinkedHashMap()
 
     private val requestCameraPermission = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -76,9 +75,9 @@ class MainActivity : AppCompatActivity() {
     private fun initEngines() {
         openCvReady = OpenCVLoader.initLocal()
         if (!openCvReady) {
-            binding.statusBadge.text = "OPENCV ERR"
+            binding.statusBadge.text = "ERROR"
             binding.statusBadge.setTextColor(ContextCompat.getColor(this, R.color.red))
-            setStatus("Failed to initialize OpenCV 4.10.", isError = true)
+            setStatus("Unable to initialize scanner engine.", isError = true)
             return
         }
 
@@ -87,12 +86,12 @@ class MainActivity : AppCompatActivity() {
             withContext(Dispatchers.Main) {
                 loaded.onSuccess {
                     classifier = it
-                    binding.statusBadge.text = "CNN READY"
+                    binding.statusBadge.text = "READY"
                     binding.statusBadge.setTextColor(ContextCompat.getColor(this@MainActivity, R.color.green))
-                }.onFailure { err ->
-                    binding.statusBadge.text = "MODEL ERR"
+                }.onFailure {
+                    binding.statusBadge.text = "ERROR"
                     binding.statusBadge.setTextColor(ContextCompat.getColor(this@MainActivity, R.color.red))
-                    setStatus("Failed to load DigitCNN ONNX: ${err.message}", isError = true)
+                    setStatus("Unable to load scanner model.", isError = true)
                 }
             }
         }
@@ -107,7 +106,7 @@ class MainActivity : AppCompatActivity() {
             labels.forEachIndexed { idx, label ->
                 val btn = Button(this).apply {
                     text = label
-                    textSize = 16f
+                    textSize = 17f
                     isAllCaps = false
                     setTextColor(
                         ContextCompat.getColor(
@@ -166,15 +165,15 @@ class MainActivity : AppCompatActivity() {
     private fun processImageUri(uri: Uri) {
         val cnn = classifier
         if (!openCvReady || cnn == null) {
-            setStatus("OCR engine is still loading, please wait a moment.", isError = true)
+            setStatus("Preparing scanner, please wait a moment.", isError = true)
             return
         }
 
-        setBusy(true, "Running DigitCNN OCR pipeline (8-pass TTA)...")
+        setBusy(true, "Scanning puzzle...")
         lifecycleScope.launch(Dispatchers.IO) {
             val result = runCatching {
                 val bmp = decodeOrientedBitmap(uri)
-                    ?: error("Could not decode the selected image.")
+                    ?: error("Could not read the selected image.")
                 try {
                     SudokuOcrPipeline.run(bmp, cnn)
                 } finally {
@@ -191,19 +190,18 @@ class MainActivity : AppCompatActivity() {
                     givenMask = BooleanArray(81) { ocr.board[it] != 0 }
                     solvedMask = BooleanArray(81)
                     refreshBoardUi()
-                    renderStagePreviews(ocr.stages)
 
                     val conflicts = SudokuSolver.findConflicts(board)
                     if (conflicts.isEmpty()) {
-                        setStatus("Detected ${ocr.digitCount} digits in ${ocr.elapsedMs} ms · Tap Solve!")
+                        setStatus("Found ${ocr.digitCount} digits · Tap Solve to complete.")
                     } else {
                         setStatus(
-                            "Detected ${ocr.digitCount} digits (${conflicts.size} conflict(s)) · Tap cell to fix.",
+                            "Found ${ocr.digitCount} digits (${conflicts.size} conflict(s)) · Tap a red cell to fix.",
                             isError = true
                         )
                     }
-                }.onFailure { err ->
-                    setStatus("OCR failed: ${err.message}", isError = true)
+                }.onFailure {
+                    setStatus("Could not detect Sudoku grid. Try a clearer photo.", isError = true)
                 }
             }
         }
@@ -257,7 +255,7 @@ class MainActivity : AppCompatActivity() {
 
         val conflicts = SudokuSolver.findConflicts(board)
         if (conflicts.isEmpty()) {
-            setStatus("Cell updated · Board is valid.")
+            setStatus("Cell updated.")
         } else {
             setStatus("${conflicts.size} conflict(s) detected — highlighted in red.", isError = true)
         }
@@ -278,7 +276,7 @@ class MainActivity : AppCompatActivity() {
             }
         }
         refreshBoardUi()
-        setStatus("Solved completely offline!")
+        setStatus("Puzzle solved!")
     }
 
     private fun revealHint() {
@@ -294,7 +292,7 @@ class MainActivity : AppCompatActivity() {
             (0 until 81).firstOrNull { board[it] == 0 } ?: -1
         }
         if (target == -1) {
-            setStatus("Board is already full!")
+            setStatus("Board is already complete!")
             return
         }
         pushUndo()
@@ -302,7 +300,7 @@ class MainActivity : AppCompatActivity() {
         solvedMask[target] = true
         binding.boardView.setSelectedIndex(target)
         refreshBoardUi()
-        setStatus("Revealed digit ${res.board[target]} at row ${target / 9 + 1}, col ${target % 9 + 1}.")
+        setStatus("Hint: ${res.board[target]} at row ${target / 9 + 1}, col ${target % 9 + 1}.")
     }
 
     private fun undoLast() {
@@ -320,7 +318,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun resetToOcr() {
         if (ocrSnapshot.all { it == 0 }) {
-            setStatus("No OCR scan to reset to.")
+            setStatus("No scanned puzzle to reset to.")
             return
         }
         pushUndo()
@@ -328,7 +326,7 @@ class MainActivity : AppCompatActivity() {
         givenMask = BooleanArray(81) { board[it] != 0 }
         solvedMask = BooleanArray(81)
         refreshBoardUi()
-        setStatus("Reset board to last OCR scan.")
+        setStatus("Board reset to last scan.")
     }
 
     private fun clearBoard() {
@@ -351,56 +349,6 @@ class MainActivity : AppCompatActivity() {
         binding.boardView.setState(board, givenMask, solvedMask, conflicts)
     }
 
-    private fun renderStagePreviews(stages: LinkedHashMap<String, Bitmap>) {
-        // Recycle previous bitmaps
-        stageBitmaps.values.forEach { if (!it.isRecycled) it.recycle() }
-        stageBitmaps = stages
-
-        binding.stageTabs.removeAllViews()
-        if (stages.isEmpty()) {
-            binding.previewCard.visibility = View.GONE
-            return
-        }
-        binding.previewCard.visibility = View.VISIBLE
-
-        val keys = stages.keys.toList()
-        val tabButtons = ArrayList<Button>()
-        keys.forEachIndexed { idx, name ->
-            val btn = Button(this).apply {
-                text = name
-                textSize = 12f
-                isAllCaps = false
-                setPadding(dp(12), dp(4), dp(12), dp(4))
-                setOnClickListener {
-                    binding.stageImage.setImageBitmap(stageBitmaps[name])
-                    tabButtons.forEachIndexed { bIdx, b ->
-                        val active = bIdx == idx
-                        b.background = ContextCompat.getDrawable(
-                            this@MainActivity,
-                            if (active) R.drawable.bg_btn_primary else R.drawable.bg_btn_secondary
-                        )
-                        b.setTextColor(
-                            ContextCompat.getColor(
-                                this@MainActivity,
-                                if (active) android.R.color.white else R.color.text_secondary
-                            )
-                        )
-                    }
-                }
-            }
-            val lp = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT,
-                dp(34)
-            ).apply {
-                if (idx > 0) marginStart = dp(6)
-            }
-            binding.stageTabs.addView(btn, lp)
-            tabButtons.add(btn)
-        }
-        // Select first tab by default
-        tabButtons.firstOrNull()?.performClick()
-    }
-
     private fun setBusy(busy: Boolean, message: String? = null) {
         binding.progressBar.visibility = if (busy) View.VISIBLE else View.GONE
         binding.btnCamera.isEnabled = !busy
@@ -420,7 +368,6 @@ class MainActivity : AppCompatActivity() {
 
     override fun onDestroy() {
         super.onDestroy()
-        stageBitmaps.values.forEach { if (!it.isRecycled) it.recycle() }
         classifier?.close()
     }
 }

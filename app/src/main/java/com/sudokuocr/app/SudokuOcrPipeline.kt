@@ -46,8 +46,7 @@ object SudokuOcrPipeline {
     data class OcrResult(
         val board: IntArray,
         val digitCount: Int,
-        val elapsedMs: Long,
-        val stages: LinkedHashMap<String, Bitmap>
+        val elapsedMs: Long
     )
 
     private data class CellMeta(
@@ -91,14 +90,6 @@ object SudokuOcrPipeline {
         // Layer 1 + 2 + 3: Blank gate, TTA CNN, templates, 6-pass constraint fix
         val board = classifyCnn(cells, classifier)
 
-        // Build stage preview bitmaps for UI inspection
-        val stages = LinkedHashMap<String, Bitmap>()
-        stages["Detected"] = matToBitmap(drawDetectedGrid(img, corners))
-        stages["Warped"] = matToBitmap(warped)
-        stages["Threshold"] = matToBitmap(buildThresholdPreview(gray))
-        stages["Binary Grid"] = matToBitmap(buildBinaryGrid(cells))
-        stages["Grayscale"] = matToBitmap(gray)
-
         // Cleanup
         for (c in cells) c.release()
         warped.release()
@@ -109,8 +100,7 @@ object SudokuOcrPipeline {
         return OcrResult(
             board = board,
             digitCount = board.count { it != 0 },
-            elapsedMs = elapsed,
-            stages = stages
+            elapsedMs = elapsed
         )
     }
 
@@ -886,74 +876,5 @@ object SudokuOcrPipeline {
             if (board[i] == 0) board[i] = orig
         }
         return board
-    }
-
-    // ── Preview Helpers ───────────────────────────────────────────────────────
-
-    private fun drawDetectedGrid(imgBgr: Mat, corners: Array<Point>): Mat {
-        val draw = Mat()
-        Imgproc.cvtColor(imgBgr, draw, Imgproc.COLOR_BGR2RGBA)
-        val ordered = orderCorners(corners)
-        val poly = MatOfPoint(*ordered)
-        Imgproc.polylines(draw, listOf(poly), true, Scalar(63.0, 185.0, 80.0, 255.0), 4)
-        poly.release()
-        for (pt in ordered) {
-            Imgproc.circle(draw, pt, 10, Scalar(248.0, 81.0, 73.0, 255.0), -1)
-        }
-        return draw
-    }
-
-    private fun buildThresholdPreview(gray: Mat): Mat {
-        val blr = Mat()
-        Imgproc.GaussianBlur(gray, blr, Size(5.0, 5.0), 0.0)
-        val thr = Mat()
-        Imgproc.adaptiveThreshold(
-            blr, thr, 255.0, Imgproc.ADAPTIVE_THRESH_GAUSSIAN_C,
-            Imgproc.THRESH_BINARY_INV, 11, 2.0
-        )
-        blr.release()
-        return thr
-    }
-
-    private fun buildBinaryGrid(cells: List<Mat>): Mat {
-        val grid = Mat(GRID_SIZE, GRID_SIZE, CvType.CV_8UC1, Scalar(255.0))
-        val targetSize = CELL_SIZE - CELL_MARGIN * 2
-        for (idx in 0 until 81) {
-            val row = idx / 9
-            val col = idx % 9
-            val x1 = col * CELL_SIZE + CELL_MARGIN
-            val y1 = row * CELL_SIZE + CELL_MARGIN
-            try {
-                val b = bestBinarise(cells[idx])
-                Core.bitwise_not(b, b)
-                val resized = Mat()
-                Imgproc.resize(b, resized, Size(targetSize.toDouble(), targetSize.toDouble()), 0.0, 0.0, Imgproc.INTER_NEAREST)
-                resized.copyTo(Mat(grid, Rect(x1, y1, targetSize, targetSize)))
-                resized.release()
-                b.release()
-            } catch (_: Exception) {
-            }
-        }
-        for (i in 0..9) {
-            val th = if (i % 3 == 0) 3 else 1
-            val p = (i * CELL_SIZE).toDouble()
-            Imgproc.line(grid, Point(p, 0.0), Point(p, GRID_SIZE.toDouble()), Scalar(0.0), th)
-            Imgproc.line(grid, Point(0.0, p), Point(GRID_SIZE.toDouble(), p), Scalar(0.0), th)
-        }
-        return grid
-    }
-
-    private fun matToBitmap(mat: Mat): Bitmap {
-        val rgba = if (mat.channels() == 1) {
-            Mat().also { Imgproc.cvtColor(mat, it, Imgproc.COLOR_GRAY2RGBA) }
-        } else if (mat.channels() == 3) {
-            Mat().also { Imgproc.cvtColor(mat, it, Imgproc.COLOR_BGR2RGBA) }
-        } else {
-            mat
-        }
-        val bmp = Bitmap.createBitmap(rgba.cols(), rgba.rows(), Bitmap.Config.ARGB_8888)
-        Utils.matToBitmap(rgba, bmp)
-        if (rgba !== mat) rgba.release()
-        return bmp
     }
 }

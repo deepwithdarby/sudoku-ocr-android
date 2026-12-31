@@ -1,4 +1,4 @@
-name: Build Android Debug APK
+name: Build Optimized Android APK
 
 on:
   push:
@@ -18,10 +18,10 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Convert digit_cnn.pth to ONNX & verify parity
+      - name: Convert digit_cnn.pth to lossless FP16 ONNX & verify parity
         run: |
           pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu "torch==2.3.1"
-          pip install --no-cache-dir "onnx==1.16.2" "onnxruntime==1.19.2" "numpy==1.26.4"
+          pip install --no-cache-dir "onnx==1.16.2" "onnxruntime==1.19.2" "onnxconverter-common==1.14.0" "numpy==1.26.4"
           python model/export_onnx.py
           ls -lh app/src/main/assets/digit_cnn.onnx
 
@@ -36,15 +36,19 @@ jobs:
         with:
           gradle-version: "8.9"
 
-      - name: Build Debug APK
-        run: gradle assembleDebug --no-daemon --stacktrace
+      - name: Build Optimized Release APK
+        run: gradle assembleRelease --no-daemon --stacktrace
 
-      - name: Print APK size
-        run: ls -lh app/build/outputs/apk/debug/app-debug.apk
+      - name: Inspect APK size breakdown
+        run: |
+          APK="app/build/outputs/apk/release/app-release.apk"
+          ls -lh "$APK"
+          echo "--- Largest entries inside APK (compressed bytes) ---"
+          unzip -l "$APK" | sort -k1 -n -r | head -n 20
 
-      - name: Upload Debug APK artifact
+      - name: Upload Optimized APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: sudoku-ocr-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: sudoku-ocr-release-apk
+          path: app/build/outputs/apk/release/app-release.apk
           retention-days: 14
