@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Sudoku OCR</string>
+    <string name="subtitle">Telegraph Edition · Offline DigitCNN</string>
+    <string name="btn_camera">Camera</string>
+    <string name="btn_gallery">Gallery</string>
+    <string name="btn_solve">Solve Puzzle</string>
+    <string name="btn_hint">Hint</string>
+    <string name="btn_clear">Clear</string>
+    <string name="btn_reset">Reset OCR</string>
+    <string name="btn_undo">Undo</string>
+</resources>
