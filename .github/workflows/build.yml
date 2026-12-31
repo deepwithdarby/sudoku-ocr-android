@@ -50,7 +50,15 @@ jobs:
           fg_dir = "app/src/main/res/drawable-nodpi"
           os.makedirs(fg_dir, exist_ok=True)
           canvas.save(os.path.join(fg_dir, "ic_launcher_art.webp"), "WEBP", quality=90)
-          print("Generated launcher WebP icons successfully!")
+
+          # Compress blank vintage newsprint background to crisp WebP (~100 KB)
+          bg = Image.open("assets_src/bg_newsprint_source.jpg").convert("RGB")
+          if bg.width > 1080:
+              new_h = int(bg.height * (1080 / bg.width))
+              bg = bg.resize((1080, new_h), Image.LANCZOS)
+          bg_out = os.path.join(fg_dir, "bg_newsprint.webp")
+          bg.save(bg_out, "WEBP", quality=82)
+          print(f"Generated launcher icons & bg_newsprint.webp ({os.path.getsize(bg_out)//1024} KB)")
           EOF
 
       - name: Fetch vintage typography fonts (Anton, Zilla Slab, Oswald)

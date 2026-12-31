@@ -1,12 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:background="@color/paper_bg">
 
-    <!-- Procedural high-DPI newsprint background with ink splatters & watermark -->
-    <com.sudokuocr.app.NewsprintBackgroundView
+    <!-- Real organic blank vintage newsprint texture with subtle edge ink splatters -->
+    <ImageView
         android:layout_width="match_parent"
-        android:layout_height="match_parent" />
+        android:layout_height="match_parent"
+        android:contentDescription="@null"
+        android:scaleType="centerCrop"
+        android:src="@drawable/bg_newsprint" />
 
     <ScrollView
         android:layout_width="match_parent"
@@ -21,11 +25,11 @@
             android:clipChildren="false"
             android:clipToPadding="false"
             android:orientation="vertical"
-            android:paddingHorizontal="18dp"
-            android:paddingTop="16dp"
-            android:paddingBottom="16dp">
+            android:paddingHorizontal="20dp"
+            android:paddingTop="18dp"
+            android:paddingBottom="18dp">
 
-            <!-- ── TOP HEADER (Image 1 exact editorial composition) ── -->
+            <!-- ── TOP HEADER (tight heavy poster lockup, zero collisions) ── -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -49,34 +53,34 @@
                         android:letterSpacing="0.01"
                         android:text="SUDOKU"
                         android:textColor="@color/burgundy"
-                        android:textSize="54sp" />
+                        android:textSize="62sp" />
 
                     <TextView
                         android:id="@+id/titleSolver"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="-8dp"
+                        android:layout_marginTop="-11dp"
                         android:fontFamily="@font/zilla_slab_bold"
                         android:includeFontPadding="false"
-                        android:letterSpacing="0.06"
+                        android:letterSpacing="0.09"
                         android:text="SOLVER"
                         android:textColor="@color/ink"
-                        android:textSize="33sp" />
+                        android:textSize="36sp" />
 
                     <View
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
                         android:layout_marginTop="4dp"
-                        android:layout_marginEnd="10dp"
+                        android:layout_marginEnd="12dp"
                         android:background="#55231E1D" />
 
                     <TextView
                         android:id="@+id/subtitleText"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="3dp"
+                        android:layout_marginTop="4dp"
                         android:fontFamily="@font/oswald_bold"
-                        android:letterSpacing="0.08"
+                        android:letterSpacing="0.09"
                         android:text="@string/subtitle"
                         android:textColor="@color/ink"
                         android:textSize="10.5sp" />
@@ -85,14 +89,14 @@
                 <!-- Vertical divider -->
                 <View
                     android:layout_width="1.2dp"
-                    android:layout_height="68dp"
+                    android:layout_height="64dp"
                     android:layout_marginTop="6dp"
-                    android:layout_marginEnd="10dp"
+                    android:layout_marginEnd="12dp"
                     android:background="@color/ink" />
 
-                <!-- Right: THINK. SOLVE. REPEAT. + READY pill -->
+                <!-- Right: THINK. SOLVE. REPEAT. + cleanly anchored watermark & READY pill -->
                 <LinearLayout
-                    android:layout_width="wrap_content"
+                    android:layout_width="96dp"
                     android:layout_height="wrap_content"
                     android:gravity="end"
                     android:orientation="vertical"
@@ -103,10 +107,10 @@
                         android:layout_height="wrap_content"
                         android:fontFamily="@font/oswald_bold"
                         android:gravity="end"
-                        android:lineSpacingExtra="2dp"
+                        android:lineSpacingExtra="1dp"
                         android:text="THINK.\nSOLVE."
                         android:textColor="@color/ink"
-                        android:textSize="14sp" />
+                        android:textSize="13.5sp" />
 
                     <TextView
                         android:layout_width="wrap_content"
@@ -114,21 +118,34 @@
                         android:fontFamily="@font/oswald_bold"
                         android:text="REPEAT."
                         android:textColor="@color/burgundy"
-                        android:textSize="14sp" />
+                        android:textSize="13.5sp" />
 
-                    <TextView
-                        android:id="@+id/statusBadge"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="14dp"
-                        android:background="@drawable/bg_pill"
-                        android:fontFamily="@font/oswald_bold"
-                        android:letterSpacing="0.06"
-                        android:paddingHorizontal="16dp"
-                        android:paddingVertical="4dp"
-                        android:text="READY"
-                        android:textColor="@color/burgundy"
-                        android:textSize="13sp" />
+                    <!-- Watermark grid strictly clipped inside header under REPEAT. -->
+                    <FrameLayout
+                        android:layout_width="86dp"
+                        android:layout_height="66dp"
+                        android:layout_marginTop="6dp">
+
+                        <com.sudokuocr.app.MiniWatermarkGridView
+                            android:layout_width="64dp"
+                            android:layout_height="64dp"
+                            android:layout_gravity="end|bottom" />
+
+                        <TextView
+                            android:id="@+id/statusBadge"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="end|top"
+                            android:layout_marginTop="4dp"
+                            android:background="@drawable/bg_pill"
+                            android:fontFamily="@font/oswald_bold"
+                            android:letterSpacing="0.07"
+                            android:paddingHorizontal="15dp"
+                            android:paddingVertical="3dp"
+                            android:text="READY"
+                            android:textColor="@color/burgundy"
+                            android:textSize="12.5sp" />
+                    </FrameLayout>
                 </LinearLayout>
             </LinearLayout>
 
@@ -153,8 +170,8 @@
                     android:orientation="horizontal">
 
                     <ImageView
-                        android:layout_width="22dp"
-                        android:layout_height="22dp"
+                        android:layout_width="21dp"
+                        android:layout_height="21dp"
                         android:layout_marginEnd="9dp"
                         android:contentDescription="@null"
                         android:src="@drawable/ic_camera" />
@@ -180,8 +197,8 @@
                     android:orientation="horizontal">
 
                     <ImageView
-                        android:layout_width="22dp"
-                        android:layout_height="22dp"
+                        android:layout_width="21dp"
+                        android:layout_height="21dp"
                         android:layout_marginEnd="9dp"
                         android:contentDescription="@null"
                         android:src="@drawable/ic_gallery" />
@@ -201,7 +218,7 @@
                 android:id="@+id/statusBar"
                 android:layout_width="match_parent"
                 android:layout_height="40dp"
-                android:layout_marginBottom="12dp"
+                android:layout_marginBottom="14dp"
                 android:background="@drawable/bg_status_bar"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
@@ -248,61 +265,14 @@
                     android:src="@drawable/ic_stripes" />
             </LinearLayout>
 
-            <!-- ── MAIN 9x9 SUDOKU BOARD + FLOATING + / - ZOOM ── -->
-            <FrameLayout
+            <!-- ── MAIN 9x9 SUDOKU BOARD (CLEAN, SYMMETRICAL, NO VOLUME BUTTONS) ── -->
+            <com.sudokuocr.app.SudokuBoardView
+                android:id="@+id/boardView"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="14dp"
-                android:clipChildren="false"
-                android:clipToPadding="false">
+                android:layout_height="340dp"
+                android:layout_marginBottom="14dp" />
 
-                <com.sudokuocr.app.SudokuBoardView
-                    android:id="@+id/boardView"
-                    android:layout_width="match_parent"
-                    android:layout_height="340dp"
-                    android:layout_marginHorizontal="6dp" />
-
-                <!-- Right-edge floating zoom buttons -->
-                <LinearLayout
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="end|center_vertical"
-                    android:layout_marginEnd="-10dp"
-                    android:clipChildren="false"
-                    android:clipToPadding="false"
-                    android:gravity="center_horizontal"
-                    android:orientation="vertical">
-
-                    <ImageButton
-                        android:id="@+id/btnZoomIn"
-                        android:layout_width="40dp"
-                        android:layout_height="40dp"
-                        android:background="@drawable/bg_zoom_circle"
-                        android:contentDescription="Zoom in"
-                        android:elevation="4dp"
-                        android:padding="9dp"
-                        android:scaleType="fitCenter"
-                        android:src="@drawable/ic_plus" />
-
-                    <View
-                        android:layout_width="2.5dp"
-                        android:layout_height="10dp"
-                        android:background="@color/burgundy" />
-
-                    <ImageButton
-                        android:id="@+id/btnZoomOut"
-                        android:layout_width="40dp"
-                        android:layout_height="40dp"
-                        android:background="@drawable/bg_zoom_circle"
-                        android:contentDescription="Zoom out"
-                        android:elevation="4dp"
-                        android:padding="9dp"
-                        android:scaleType="fitCenter"
-                        android:src="@drawable/ic_minus" />
-                </LinearLayout>
-            </FrameLayout>
-
-            <!-- ── DARK DISTRESSED NUMBER PAD (2 x 5) ── -->
+            <!-- ── DARK MATTE NUMBER PAD (2 x 5) ── -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -350,8 +320,8 @@
                     android:orientation="horizontal">
 
                     <ImageView
-                        android:layout_width="22dp"
-                        android:layout_height="22dp"
+                        android:layout_width="21dp"
+                        android:layout_height="21dp"
                         android:layout_marginEnd="8dp"
                         android:contentDescription="@null"
                         android:src="@drawable/ic_puzzle" />
@@ -378,8 +348,8 @@
                     android:orientation="horizontal">
 
                     <ImageView
-                        android:layout_width="22dp"
-                        android:layout_height="22dp"
+                        android:layout_width="21dp"
+                        android:layout_height="21dp"
                         android:layout_marginEnd="8dp"
                         android:contentDescription="@null"
                         android:src="@drawable/ic_bulb" />
@@ -398,7 +368,7 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="44dp"
-                android:layout_marginBottom="14dp"
+                android:layout_marginBottom="16dp"
                 android:clipChildren="false"
                 android:clipToPadding="false"
                 android:orientation="horizontal">

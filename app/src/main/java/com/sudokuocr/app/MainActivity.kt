@@ -99,8 +99,6 @@ class MainActivity : AppCompatActivity() {
         TactileTouch.attach(binding.btnUndo, scaleDown = 0.93f)
         TactileTouch.attach(binding.btnReset, scaleDown = 0.93f)
         TactileTouch.attach(binding.btnClear, scaleDown = 0.93f)
-        TactileTouch.attach(binding.btnZoomIn, scaleDown = 0.88f, dipDp = 1f)
-        TactileTouch.attach(binding.btnZoomOut, scaleDown = 0.88f, dipDp = 1f)
     }
 
     private fun initEngines() {
@@ -141,8 +139,7 @@ class MainActivity : AppCompatActivity() {
                     background = DistressedSurfaceDrawable(
                         fillColor = charcoal,
                         cornerRadiusPx = radius,
-                        seed = rowSeed + idx * 17,
-                        speckleColor = Color.argb(42, 243, 236, 226)
+                        seed = rowSeed + idx * 17
                     )
                     isClickable = true
                     isFocusable = true
@@ -205,8 +202,6 @@ class MainActivity : AppCompatActivity() {
         binding.btnUndo.setOnClickListener { undoLast() }
         binding.btnReset.setOnClickListener { resetToOcr() }
         binding.btnClear.setOnClickListener { clearBoard() }
-        binding.btnZoomIn.setOnClickListener { binding.boardView.zoomIn() }
-        binding.btnZoomOut.setOnClickListener { binding.boardView.zoomOut() }
     }
 
     private fun launchCamera() {
