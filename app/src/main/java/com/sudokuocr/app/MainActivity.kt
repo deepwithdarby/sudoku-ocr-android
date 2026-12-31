@@ -84,11 +84,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun applyVintageSurfaces() {
-        val burgundy = ContextCompat.getColor(this, R.color.burgundy)
-        val radius = dp(8).toFloat()
-        binding.btnCamera.background = DistressedSurfaceDrawable(burgundy, radius, seed = 101)
-        binding.btnGallery.background = DistressedSurfaceDrawable(burgundy, radius, seed = 202)
-        binding.btnSolve.background = DistressedSurfaceDrawable(burgundy, radius, seed = 303)
+        // Real Canva distressed textures are bound directly in XML (btn_burgundy_tex & btn_paper_tex)
     }
 
     private fun attachTactileFeel() {
@@ -136,11 +132,7 @@ class MainActivity : AppCompatActivity() {
             container.removeAllViews()
             labels.forEachIndexed { idx, label ->
                 val key = FrameLayout(this).apply {
-                    background = DistressedSurfaceDrawable(
-                        fillColor = charcoal,
-                        cornerRadiusPx = radius,
-                        seed = rowSeed + idx * 17
-                    )
+                    setBackgroundResource(R.drawable.btn_dark_key_tex)
                     isClickable = true
                     isFocusable = true
                     if (label == "⌫") {

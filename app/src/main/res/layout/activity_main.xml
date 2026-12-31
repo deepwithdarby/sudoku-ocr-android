@@ -120,32 +120,20 @@
                         android:textColor="@color/burgundy"
                         android:textSize="13.5sp" />
 
-                    <!-- Watermark grid strictly clipped inside header under REPEAT. -->
-                    <FrameLayout
-                        android:layout_width="86dp"
-                        android:layout_height="66dp"
-                        android:layout_marginTop="6dp">
-
-                        <com.sudokuocr.app.MiniWatermarkGridView
-                            android:layout_width="64dp"
-                            android:layout_height="64dp"
-                            android:layout_gravity="end|bottom" />
-
-                        <TextView
-                            android:id="@+id/statusBadge"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_gravity="end|top"
-                            android:layout_marginTop="4dp"
-                            android:background="@drawable/bg_pill"
-                            android:fontFamily="@font/oswald_bold"
-                            android:letterSpacing="0.07"
-                            android:paddingHorizontal="15dp"
-                            android:paddingVertical="3dp"
-                            android:text="READY"
-                            android:textColor="@color/burgundy"
-                            android:textSize="12.5sp" />
-                    </FrameLayout>
+                    <TextView
+                        android:id="@+id/statusBadge"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="end"
+                        android:layout_marginTop="12dp"
+                        android:background="@drawable/bg_pill"
+                        android:fontFamily="@font/oswald_bold"
+                        android:letterSpacing="0.07"
+                        android:paddingHorizontal="15dp"
+                        android:paddingVertical="3dp"
+                        android:text="READY"
+                        android:textColor="@color/burgundy"
+                        android:textSize="12.5sp" />
                 </LinearLayout>
             </LinearLayout>
 
@@ -164,6 +152,7 @@
                     android:layout_height="match_parent"
                     android:layout_marginEnd="6dp"
                     android:layout_weight="1"
+                    android:background="@drawable/btn_burgundy_tex"
                     android:clickable="true"
                     android:focusable="true"
                     android:gravity="center"
@@ -191,6 +180,7 @@
                     android:layout_height="match_parent"
                     android:layout_marginStart="6dp"
                     android:layout_weight="1"
+                    android:background="@drawable/btn_burgundy_tex"
                     android:clickable="true"
                     android:focusable="true"
                     android:gravity="center"
@@ -219,10 +209,10 @@
                 android:layout_width="match_parent"
                 android:layout_height="40dp"
                 android:layout_marginBottom="14dp"
-                android:background="@drawable/bg_status_bar"
+                android:background="@drawable/btn_paper_tex"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
-                android:paddingHorizontal="12dp">
+                android:paddingHorizontal="14dp">
 
                 <FrameLayout
                     android:layout_width="22dp"
@@ -314,6 +304,7 @@
                     android:layout_height="match_parent"
                     android:layout_marginEnd="6dp"
                     android:layout_weight="1.25"
+                    android:background="@drawable/btn_burgundy_tex"
                     android:clickable="true"
                     android:focusable="true"
                     android:gravity="center"
@@ -341,7 +332,7 @@
                     android:layout_height="match_parent"
                     android:layout_marginStart="6dp"
                     android:layout_weight="1"
-                    android:background="@drawable/bg_btn_paper"
+                    android:background="@drawable/btn_paper_tex"
                     android:clickable="true"
                     android:focusable="true"
                     android:gravity="center"
@@ -379,7 +370,7 @@
                     android:layout_height="match_parent"
                     android:layout_marginEnd="4dp"
                     android:layout_weight="1"
-                    android:background="@drawable/bg_btn_paper"
+                    android:background="@drawable/btn_paper_tex"
                     android:clickable="true"
                     android:focusable="true"
                     android:gravity="center"
@@ -407,7 +398,7 @@
                     android:layout_height="match_parent"
                     android:layout_marginHorizontal="4dp"
                     android:layout_weight="1"
-                    android:background="@drawable/bg_btn_paper"
+                    android:background="@drawable/btn_paper_tex"
                     android:clickable="true"
                     android:focusable="true"
                     android:gravity="center"
@@ -435,7 +426,7 @@
                     android:layout_height="match_parent"
                     android:layout_marginStart="4dp"
                     android:layout_weight="1"
-                    android:background="@drawable/bg_btn_paper"
+                    android:background="@drawable/btn_paper_tex"
                     android:clickable="true"
                     android:focusable="true"
                     android:gravity="center"
@@ -458,35 +449,10 @@
                 </LinearLayout>
             </LinearLayout>
 
-            <!-- ── FOOTER (GOOD LUCK! + hairline + stripes) ── -->
-            <LinearLayout
+            <!-- Bottom space for the GOOD LUCK! footer already present in bg.png -->
+            <View
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="@font/oswald_bold"
-                    android:letterSpacing="0.08"
-                    android:text="GOOD LUCK!"
-                    android:textColor="@color/ink"
-                    android:textSize="12sp" />
-
-                <View
-                    android:layout_width="0dp"
-                    android:layout_height="1dp"
-                    android:layout_marginHorizontal="12dp"
-                    android:layout_weight="1"
-                    android:background="#55231E1D" />
-
-                <ImageView
-                    android:layout_width="50dp"
-                    android:layout_height="18dp"
-                    android:contentDescription="@null"
-                    android:src="@drawable/ic_stripes" />
-            </LinearLayout>
+                android:layout_height="32dp" />
 
         </LinearLayout>
     </ScrollView>

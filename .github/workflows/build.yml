@@ -51,14 +51,27 @@ jobs:
           os.makedirs(fg_dir, exist_ok=True)
           canvas.save(os.path.join(fg_dir, "ic_launcher_art.webp"), "WEBP", quality=90)
 
-          # Compress blank vintage newsprint background to crisp WebP (~100 KB)
-          bg = Image.open("assets_src/bg_newsprint_source.jpg").convert("RGB")
+          # Convert user's Canva assets (auto-trim transparent padding) to crisp WebP
+          def trim_and_save_webp(src_path, dst_path, quality=90):
+              im = Image.open(src_path).convert("RGBA")
+              bbox = im.getbbox()
+              if bbox:
+                  im = im.crop(bbox)
+              im.save(dst_path, "WEBP", quality=quality)
+              print(f"Saved {dst_path} {im.size} ({os.path.getsize(dst_path)//1024} KB)")
+
+          trim_and_save_webp("assets_src/btn_burgundy.png", os.path.join(fg_dir, "btn_burgundy_tex.webp"), 90)
+          trim_and_save_webp("assets_src/btn_dark_key.png", os.path.join(fg_dir, "btn_dark_key_tex.webp"), 90)
+          trim_and_save_webp("assets_src/btn_paper.png", os.path.join(fg_dir, "btn_paper_tex.webp"), 90)
+
+          # Use user's exact bg.png from Canva Magic Layers
+          bg = Image.open("assets_src/bg.png").convert("RGB")
           if bg.width > 1080:
               new_h = int(bg.height * (1080 / bg.width))
               bg = bg.resize((1080, new_h), Image.LANCZOS)
           bg_out = os.path.join(fg_dir, "bg_newsprint.webp")
-          bg.save(bg_out, "WEBP", quality=82)
-          print(f"Generated launcher icons & bg_newsprint.webp ({os.path.getsize(bg_out)//1024} KB)")
+          bg.save(bg_out, "WEBP", quality=86)
+          print(f"Saved {bg_out} {bg.size} ({os.path.getsize(bg_out)//1024} KB)")
           EOF
 
       - name: Fetch vintage typography fonts (Anton, Zilla Slab, Oswald)
