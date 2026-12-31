@@ -18,6 +18,49 @@ jobs:
         with:
           python-version: "3.11"
 
+      - name: Generate compact WebP launcher icons & adaptive icon from Image 2
+        run: |
+          pip install --no-cache-dir "Pillow==10.4.0"
+          python - <<'EOF'
+          import os
+          from PIL import Image
+
+          src = Image.open("assets_src/app_icon_source.png").convert("RGBA")
+          # Standard legacy launcher icon densities
+          sizes = {
+              "mipmap-mdpi": 48,
+              "mipmap-hdpi": 72,
+              "mipmap-xhdpi": 96,
+              "mipmap-xxhdpi": 144,
+              "mipmap-xxxhdpi": 192,
+          }
+          for folder, px in sizes.items():
+              out_dir = os.path.join("app/src/main/res", folder)
+              os.makedirs(out_dir, exist_ok=True)
+              resized = src.resize((px, px), Image.LANCZOS)
+              resized.save(os.path.join(out_dir, "ic_launcher.webp"), "WEBP", quality=88)
+
+          # Adaptive icon foreground (108dp canvas with centered artwork inside safe zone)
+          fg_size = 432
+          canvas = Image.new("RGBA", (fg_size, fg_size), (0, 0, 0, 0))
+          inner = int(fg_size * 0.78)
+          art = src.resize((inner, inner), Image.LANCZOS)
+          offset = (fg_size - inner) // 2
+          canvas.paste(art, (offset, offset), art)
+          fg_dir = "app/src/main/res/drawable-nodpi"
+          os.makedirs(fg_dir, exist_ok=True)
+          canvas.save(os.path.join(fg_dir, "ic_launcher_art.webp"), "WEBP", quality=90)
+          print("Generated launcher WebP icons successfully!")
+          EOF
+
+      - name: Fetch vintage typography fonts (Anton, Zilla Slab, Oswald)
+        run: |
+          mkdir -p app/src/main/res/font
+          curl -fsSL "https://github.com/google/fonts/raw/main/ofl/anton/Anton-Regular.ttf" -o app/src/main/res/font/anton.ttf
+          curl -fsSL "https://github.com/google/fonts/raw/main/ofl/zillaslab/ZillaSlab-Bold.ttf" -o app/src/main/res/font/zilla_slab_bold.ttf
+          curl -fsSL "https://github.com/google/fonts/raw/main/ofl/oswald/Oswald%5Bwght%5D.ttf" -o app/src/main/res/font/oswald_bold.ttf
+          ls -lh app/src/main/res/font
+
       - name: Convert digit_cnn.pth to lossless FP16 ONNX & verify parity
         run: |
           pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu "torch==2.3.1"
@@ -43,8 +86,8 @@ jobs:
         run: |
           APK="app/build/outputs/apk/release/app-release.apk"
           ls -lh "$APK"
-          echo "--- Largest entries inside APK (compressed bytes) ---"
-          unzip -l "$APK" | sort -k1 -n -r | head -n 20
+          echo "--- Largest entries inside APK ---"
+          unzip -l "$APK" | sort -k1 -n -r | head -n 15
 
       - name: Upload Optimized APK artifact
         uses: actions/upload-artifact@v4

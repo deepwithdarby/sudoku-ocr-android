@@ -1,23 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Telegraph Edition Dark Palette (matching frontend/index.html) -->
-    <color name="bg">#0D1117</color>
-    <color name="bg_card">#161B22</color>
-    <color name="bg_raised">#1C2333</color>
-    <color name="bg_hover">#21293A</color>
-    <color name="border">#22FFFFFF</color>
-    <color name="border_hi">#38FFFFFF</color>
+    <!-- Vintage Newsprint & Burgundy Palette (Image 1 & 2) -->
+    <color name="paper_bg">#E9E0D4</color>
+    <color name="paper_card">#E3D8C8</color>
+    <color name="paper_pressed">#D5C8B5</color>
+    <color name="paper_highlight">#304E181E</color>
 
-    <color name="text_primary">#E6EDF3</color>
-    <color name="text_secondary">#8B949E</color>
-    <color name="text_muted">#484F58</color>
+    <color name="burgundy">#4E181E</color>
+    <color name="burgundy_dark">#381014</color>
+    <color name="burgundy_soft">#224E181E</color>
 
-    <color name="green">#3FB950</color>
-    <color name="green_dim">#243FB950</color>
-    <color name="blue">#388BFD</color>
-    <color name="blue_dim">#24388BFD</color>
-    <color name="amber">#D29922</color>
-    <color name="amber_dim">#24D29922</color>
-    <color name="red">#F85149</color>
-    <color name="red_dim">#2EF85149</color>
+    <color name="ink">#231E1D</color>
+    <color name="ink_deep">#181413</color>
+    <color name="ink_muted">#6E6257</color>
+    <color name="ink_faint">#44231E1D</color>
+
+    <color name="cream_text">#F3ECE2</color>
+    <color name="danger_red">#A83B40</color>
+    <color name="conflict_bg">#40B03030</color>
+    <color name="conflict_text">#9B1C22</color>
+    <color name="user_ink">#2B3E5E</color>
+
+    <color name="icon_bg">#E9E0D4</color>
 </resources>
